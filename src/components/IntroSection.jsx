@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-export default function IntroSection() {
+export default function IntroSection({ id }) {
   const sectionRef = useRef(null);
   const videoRef = useRef(null);
   const [visible, setVisible] = useState(false);
@@ -24,6 +24,7 @@ export default function IntroSection() {
     <section
       ref={sectionRef}
       className="relative w-full min-h-screen bg-[#08061a] overflow-hidden flex flex-col justify-between"
+      id="work-section"
     >
       {/* Top rule */}
       <div className="w-full h-px bg-white/10" />
@@ -141,6 +142,7 @@ export default function IntroSection() {
             }}
           >
             <button
+              onClick={() => document.getElementById('work-section')?.scrollIntoView({ behavior: 'smooth' })}
               className="group flex items-center gap-3 text-white text-[11px] tracking-[0.18em] uppercase font-semibold"
             >
               <span
