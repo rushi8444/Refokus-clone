@@ -24,28 +24,29 @@ const services = [
 }
 ];
 
-export default function ManifestoSection() {
+export default function ManifestoSection({ sectionRef: forwardedSectionRef }) {
   const sectionRef = useRef(null);
   const [visible, setVisible] = useState(false);
   const [activeRow, setActiveRow] = useState(0);
+  const rootRef = forwardedSectionRef || sectionRef;
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => { if (entry.isIntersecting) setVisible(true); },
       { threshold: 0.08 }
     );
-    if (sectionRef.current) observer.observe(sectionRef.current);
+    if (rootRef.current) observer.observe(rootRef.current);
     return () => observer.disconnect();
   }, []);
 
   return (
     <section
-      ref={sectionRef}
+      ref={rootRef}
       className="relative w-full bg-white overflow-hidden"
       style={{ fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif" }}
     >
       {/* ── Manifesto headline ── */}
-      <div className="px-8 pt-20 pb-16 max-w-[100%] mx-auto">
+      <div className="px-8 pt-20 pb-16 max-w-full mx-auto">
         <div className="overflow-hidden ">
           <h2
             style={{
@@ -68,10 +69,10 @@ export default function ManifestoSection() {
       </div>
 
       {/* ── Divider ── */}
-      <div className="w-full h-[2px] bg-black" />
+      <div className="w-full h-0.5 bg-black" />
 
       {/* ── Service rows ── */}
-      <div className="max-w-[1400px] mx-auto">
+      <div className="max-w-350 mx-auto">
         {services.map((s, i) => (
           <ServiceRow
             key={s.index}
@@ -86,7 +87,7 @@ export default function ManifestoSection() {
 
       {/* ── Bottom CTA strip ── */}
       <div
-        className="border-t border-black/10 px-8 py-12 flex items-center justify-between max-w-[1400px] mx-auto"
+        className="border-t border-black/10 px-8 py-12 flex items-center justify-between max-w-350 mx-auto"
         style={{
           opacity: visible ? 1 : 0,
           transition: "opacity 0.8s ease 0.9s",
@@ -103,7 +104,7 @@ function ServiceRow({ service, index, isActive, visible, onHover }) {
 
   return (
     <div
-      className="group border-b-[2px] border-black  cursor-default"
+      className="group border-b-2 border-black  cursor-default"
       onMouseEnter={onHover}
       style={{
         opacity: visible ? 1 : 0,

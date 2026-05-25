@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import IntroSection from "../components/IntroSection";
 import ManifestoSection from "../components/ManifestoSection";
 import LogoMarquee from "../components/Logomarquee";
@@ -13,6 +13,10 @@ export default function Home() {
   const mouseRef = useRef({ x: 0.5, y: 0.5 });
   const frameRef = useRef(null);
   const tRef = useRef(0);
+  const lastScrollYRef = useRef(0);
+  const manifestoSectionRef = useRef(null);
+  const [isNavbarVisible, setIsNavbarVisible] = useState(true);
+  const [isManifestoActive, setIsManifestoActive] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -111,6 +115,51 @@ export default function Home() {
     };
   }, []);
 
+  useEffect(() => {
+    lastScrollYRef.current = window.scrollY;
+
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      const scrollingDown = currentScrollY > lastScrollYRef.current;
+
+      if (Math.abs(currentScrollY - lastScrollYRef.current) > 4) {
+        setIsNavbarVisible(!scrollingDown);
+      }
+
+      lastScrollYRef.current = currentScrollY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    const section = manifestoSectionRef.current;
+    if (!section) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsManifestoActive(entry.isIntersecting);
+      },
+      {
+        threshold: 0.25,
+      }
+    );
+
+    observer.observe(section);
+
+    return () => observer.disconnect();
+  }, []);
+
+  const navbarButtonClassName = `border text-[11px] tracking-[0.14em] font-semibold px-5 py-2 rounded-full transition-colors duration-200 uppercase ${
+    isManifestoActive
+      ? "border-black/30 text-black hover:bg-black/5"
+      : "border-white/30 text-white hover:bg-white/10"
+  }`;
+
   return (
     <>
       <div className="relative w-full h-screen overflow-hidden bg-[#08061a] font-sans">
@@ -121,8 +170,12 @@ export default function Home() {
       />
 
       {/* Navbar */}
-      <nav className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-8 py-5">
-        <button className="border border-white/30 text-white text-[11px] tracking-[0.14em] font-semibold px-5 py-2 rounded-full hover:bg-white/10 transition-colors duration-200 uppercase">
+      <nav
+        className={`fixed top-0 left-0 right-0 z-20 flex items-center justify-between px-8 py-5 transition-transform duration-300 ease-out ${
+          isNavbarVisible ? "translate-y-0" : "-translate-y-full"
+        }`}
+      >
+        <button className={navbarButtonClassName}>
           Menu
         </button>
 
@@ -131,7 +184,7 @@ export default function Home() {
           <img src="https://cdn.prod.website-files.com/64fecceda7b376ccd0b96a90/64fecceda7b376ccd0b96b2d_favicon.png" alt="logo" className="w-8 h-8" />
         </div>
 
-        <button className="border border-white/30 text-white text-[11px] tracking-[0.14em] font-semibold px-5 py-2 rounded-full hover:bg-white/10 transition-colors duration-200 uppercase">
+        <button className={navbarButtonClassName}>
           Contact
         </button>
       </nav>
@@ -151,7 +204,7 @@ export default function Home() {
 
       {/* Grid overlay on logo area */}
       <div
-        className="absolute inset-0 z-[9] pointer-events-none"
+        className="absolute inset-0 z-9 pointer-events-none"
         style={{
           backgroundImage:
             "linear-gradient(rgba(120,60,200,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(120,60,200,0.07) 1px, transparent 1px)",
@@ -167,7 +220,7 @@ export default function Home() {
       <div className="absolute bottom-0 left-0 right-0 z-20 px-10 pb-12">
         {/* Tagline */}
         <div className="flex items-center gap-2 mb-4">
-          <span className="w-[6px] h-[6px] rounded-full bg-violet-400 block" />
+          <span className="w-1.5 h-1.5 rounded-full bg-violet-400 block" />
           <p className="text-[11px] tracking-[0.22em] uppercase text-violet-300/70 font-medium">
             Brand &amp; Web Agency /
           </p>
@@ -175,7 +228,7 @@ export default function Home() {
 
         {/* Main Headline */}
         <h1
-          className="text-white font-black leading-[1.03] tracking-[-0.025em] max-w-[60%]"
+          className="text-white font-black leading-[1.03] tracking-tight max-w-[60%]"
           style={{ fontSize: "clamp(2.4rem, 5.5vw, 4.8rem)" }}
         >
           Make your brand look &amp; feel as amazing as your vision.
@@ -189,7 +242,7 @@ export default function Home() {
         {[...Array(5)].map((_, i) => (
           <span
             key={i}
-            className="block w-[1px] bg-white/20"
+            className="block w-px bg-white/20"
             style={{ height: i === 2 ? "24px" : "12px" }}
           />
         ))}
@@ -207,7 +260,7 @@ export default function Home() {
       `}</style>
       </div>
       <IntroSection id="work-section" />
-      <ManifestoSection />
+      <ManifestoSection sectionRef={manifestoSectionRef} />
       <LogoMarquee />
       <CreatMomentum />
       <Footer/>
